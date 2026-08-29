@@ -37,7 +37,6 @@ const PROCESS_STEPS = [
   },
 ];
 
-const VALUES = ['RESPECT', 'SERVICE', 'COURAGE'];
 const premiumEase = [0.76, 0, 0.24, 1] as const;
 const AUTO_MS = 5000;
 
@@ -64,16 +63,16 @@ export function Process() {
   return (
     <section
       id="process"
-      className="relative w-full bg-[#0A0A09] text-[#F2F1EC] overflow-hidden"
+      className="relative w-full bg-[#F2F1EC] text-[#0A0A09] overflow-hidden"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Soft vignette only — no noise/blur layers */}
+      {/* Soft vignette for light theme */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-40"
+        className="pointer-events-none absolute inset-0 opacity-60"
         style={{
           background:
-            'radial-gradient(ellipse 60% 50% at 20% 50%, rgba(242,241,236,0.04), transparent 70%)',
+            'radial-gradient(ellipse 60% 50% at 20% 50%, rgba(10,10,9,0.02), transparent 70%)',
         }}
       />
 
@@ -81,7 +80,7 @@ export function Process() {
         {/* ── Header ── */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-16 md:mb-20">
           <div className="max-w-2xl">
-            <Eyebrow dark={true}>OUR METHODOLOGY</Eyebrow>
+            <Eyebrow dark={false}>OUR METHODOLOGY</Eyebrow>
             <h2
               className="mt-5"
               style={{
@@ -90,47 +89,24 @@ export function Process() {
                 letterSpacing: '-0.03em',
                 lineHeight: 0.98,
                 fontSize: 'clamp(2rem, 4.5vw, 3.6rem)',
-                color: C.white,
+                color: C.black,
               }}
             >
               Grounded in respect.
               <br />
               Driven by service.
               <br />
-              <span style={{ color: C.grey }}>Defined by courage.</span>
+              <span style={{ color: '#8C8C87' }}>Defined by courage.</span>
             </h2>
           </div>
-
-          {/* Values as living pills */}
-          {/* <div className="flex flex-wrap gap-2">
-            {VALUES.map((v, i) => (
-              <motion.span
-                key={v}
-                initial={{ opacity: 0, y: 8 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.15 + i * 0.08, duration: 0.5, ease: premiumEase }}
-                className="px-4 py-2 border border-[#232320] rounded-full"
-                style={{
-                  fontFamily: FONT_MONO,
-                  fontSize: '10px',
-                  letterSpacing: '0.2em',
-                  color: active === i ? C.white : C.grey,
-                  borderColor: active === i ? 'rgba(242,241,236,0.35)' : '#232320',
-                  background: active === i ? 'rgba(242,241,236,0.04)' : 'transparent',
-                }}
-              >
-                {v}
-              </motion.span>
-            ))}
-          </div> */}
         </div>
 
         {/* ── Main stage ── */}
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
-          {/* Visual — clip-path wipe (GPU cheap) */}
+          
+          {/* Visual — clip-path wipe */}
           <div
-            className="lg:col-span-6 relative h-[42vh] min-h-[320px] md:h-[520px] rounded-sm overflow-hidden bg-[#111110] border border-[#232320]"
+            className="lg:col-span-6 relative h-[42vh] min-h-[320px] md:h-[520px] rounded-sm overflow-hidden bg-[#EAE9E0] border border-[#DEDCD3]"
             onTouchStart={(e) => {
               touchY.current = e.touches[0].clientY;
             }}
@@ -156,7 +132,7 @@ export function Process() {
                 transition={{ duration: 0.7, ease: premiumEase }}
                 className="absolute inset-0"
               >
-                {/* Primary */}
+                {/* Primary Image */}
                 <div className="absolute inset-0">
                   <img
                     src={step.images[0]}
@@ -164,7 +140,8 @@ export function Process() {
                     className="w-full h-full object-cover"
                     draggable={false}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A09]/70 via-transparent to-transparent" />
+                  {/* Light gradient overlay so bottom text is readable */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#F2F1EC]/90 via-[#F2F1EC]/20 to-transparent" />
                 </div>
 
                 {/* Overlapping secondary card */}
@@ -172,7 +149,7 @@ export function Process() {
                   initial={{ opacity: 0, y: 24, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: 0.25, duration: 0.6, ease: premiumEase }}
-                  className="absolute right-5 bottom-5 w-[42%] aspect-[4/5] border border-white/15 overflow-hidden shadow-2xl"
+                  className="absolute right-5 bottom-5 w-[42%] aspect-[4/5] border border-black/10 overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.15)] bg-[#F2F1EC]"
                 >
                   <img
                     src={step.images[1]}
@@ -184,14 +161,14 @@ export function Process() {
 
                 {/* Corner labels */}
                 <div
-                  className="absolute top-5 left-5 px-3 py-1.5 border border-white/15 bg-[#0A0A09]/55 backdrop-blur-sm"
-                  style={{ fontFamily: FONT_MONO, fontSize: '9px', letterSpacing: '0.18em' }}
+                  className="absolute top-5 left-5 px-3 py-1.5 border border-black/10 bg-[#F2F1EC]/70 backdrop-blur-md rounded-sm"
+                  style={{ fontFamily: FONT_MONO, fontSize: '9px', letterSpacing: '0.18em', color: C.black }}
                 >
                   {step.labels[0].toUpperCase()}
                 </div>
                 <div
                   className="absolute bottom-5 left-5"
-                  style={{ fontFamily: FONT_MONO, fontSize: '10px', letterSpacing: '0.16em', color: C.grey }}
+                  style={{ fontFamily: FONT_MONO, fontSize: '10px', letterSpacing: '0.16em', color: '#57564f' }}
                 >
                   0{active + 1} — {step.title.toUpperCase()}
                 </div>
@@ -199,10 +176,10 @@ export function Process() {
             </AnimatePresence>
 
             {/* Auto-play progress bar */}
-            <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/10 z-20">
+            <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-black/10 z-20">
               <motion.div
                 key={`bar-${active}-${paused}`}
-                className="h-full bg-[#F2F1EC]"
+                className="h-full bg-[#0A0A09]"
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: paused ? 0 : 1 }}
                 transition={{ duration: paused ? 0 : AUTO_MS / 1000, ease: 'linear' }}
@@ -211,9 +188,9 @@ export function Process() {
             </div>
           </div>
 
-          {/* Steps */}
+          {/* ── Steps Accordion ── */}
           <div className="lg:col-span-6 flex flex-col justify-center">
-            <div className="border-t border-[#232320]">
+            <div className="border-t border-[#DEDCD3]">
               {PROCESS_STEPS.map((s, i) => {
                 const on = i === active;
                 return (
@@ -221,31 +198,33 @@ export function Process() {
                     key={s.id}
                     type="button"
                     onClick={() => goTo(i, i > active ? 1 : -1)}
-                    className="w-full text-left group relative border-b border-[#232320] py-6 md:py-7 transition-colors"
-                    style={{ background: on ? 'rgba(242,241,236,0.03)' : 'transparent' }}
+                    className="w-full text-left group relative border-b border-[#DEDCD3] py-6 md:py-7 transition-colors"
+                    style={{ background: on ? 'rgba(10,10,9,0.02)' : 'transparent' }}
                   >
-                    {/* Active edge */}
+                    {/* Active edge line */}
                     <span
                       className="absolute left-0 top-0 bottom-0 w-[2px] origin-center transition-transform duration-500"
                       style={{
-                        background: C.white,
+                        background: C.black,
                         transform: on ? 'scaleY(1)' : 'scaleY(0)',
                       }}
                     />
 
                     <div className="flex gap-5 md:gap-6 pl-4 md:pl-5">
+                      {/* Step Number */}
                       <span
                         className="shrink-0 pt-1 transition-colors duration-300"
                         style={{
                           fontFamily: FONT_MONO,
                           fontSize: '11px',
                           letterSpacing: '0.14em',
-                          color: on ? C.white : C.grey,
+                          color: on ? C.black : '#8C8C87',
                         }}
                       >
                         0{i + 1}
                       </span>
 
+                      {/* Step Content */}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-4">
                           <h3
@@ -255,7 +234,7 @@ export function Process() {
                               fontWeight: 800,
                               fontSize: 'clamp(1.15rem, 2vw, 1.55rem)',
                               letterSpacing: '-0.02em',
-                              color: on ? C.white : '#6a6963',
+                              color: on ? C.black : '#8C8C87',
                             }}
                           >
                             {s.title}
@@ -277,7 +256,7 @@ export function Process() {
                                   fontFamily: FONT_BODY,
                                   fontSize: '13px',
                                   fontWeight: 600,
-                                  color: '#C9C7BC',
+                                  color: '#3a3a37',
                                   lineHeight: 1.5,
                                 }}
                               >
@@ -289,7 +268,7 @@ export function Process() {
                                   fontFamily: FONT_BODY,
                                   fontSize: '14px',
                                   lineHeight: 1.7,
-                                  color: C.grey,
+                                  color: '#57564f',
                                 }}
                               >
                                 {s.body}
@@ -310,7 +289,7 @@ export function Process() {
                 type="button"
                 aria-label="Previous step"
                 onClick={() => goTo(active - 1, -1)}
-                className="w-11 h-11 rounded-full border border-[#232320] hover:border-[#F2F1EC] transition-colors flex items-center justify-center"
+                className="w-11 h-11 rounded-full border border-[#DEDCD3] hover:border-[#0A0A09] hover:bg-[#0A0A09] hover:text-[#F2F1EC] transition-colors flex items-center justify-center text-[#0A0A09]"
                 style={{ fontFamily: FONT_MONO, fontSize: '14px' }}
               >
                 ←
@@ -319,73 +298,15 @@ export function Process() {
                 type="button"
                 aria-label="Next step"
                 onClick={() => goTo(active + 1, 1)}
-                className="w-11 h-11 rounded-full border border-[#232320] hover:border-[#F2F1EC] transition-colors flex items-center justify-center"
+                className="w-11 h-11 rounded-full border border-[#DEDCD3] hover:border-[#0A0A09] hover:bg-[#0A0A09] hover:text-[#F2F1EC] transition-colors flex items-center justify-center text-[#0A0A09]"
                 style={{ fontFamily: FONT_MONO, fontSize: '14px' }}
               >
                 →
               </button>
-              {/* <span
-                className="ml-3"
-                style={{ fontFamily: FONT_MONO, fontSize: '10px', letterSpacing: '0.16em', color: C.grey }}
-              >
-                HOVER TO PAUSE · AUTO {AUTO_MS / 1000}S
-              </span> */}
             </div>
           </div>
         </div>
 
-        {/* ── Film strip of all 6 images ── */}
-        {/* <div className="mt-16 md:mt-20 pt-8 border-t border-[#232320]">
-          <div
-            className="mb-5 flex justify-between items-center"
-            style={{ fontFamily: FONT_MONO, fontSize: '10px', letterSpacing: '0.18em', color: C.grey }}
-          >
-            <span>WORKSHOP ARCHIVE</span>
-            <span>06 FRAMES</span>
-          </div>
-
-          <div className="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
-            {PROCESS_STEPS.flatMap((s, si) =>
-              s.images.map((src, ii) => {
-                const globalIndex = si * 2 + ii;
-                const lit = si === active;
-                return (
-                  <button
-                    key={globalIndex}
-                    type="button"
-                    onClick={() => goTo(si, si > active ? 1 : -1)}
-                    className="relative aspect-[4/5] overflow-hidden border transition-all duration-500"
-                    style={{
-                      borderColor: lit ? 'rgba(242,241,236,0.35)' : '#232320',
-                      opacity: lit ? 1 : 0.4,
-                      transform: lit ? 'translateY(-4px)' : 'none',
-                    }}
-                  >
-                    <img
-                      src={src}
-                      alt=""
-                      className="w-full h-full object-contain"
-                      loading="lazy"
-                      draggable={false}
-                    />
-                    <span
-                      className="absolute bottom-1.5 left-1.5"
-                      style={{
-                        fontFamily: FONT_MONO,
-                        fontSize: '8px',
-                        letterSpacing: '0.12em',
-                        color: '#F2F1EC',
-                        textShadow: '0 1px 4px rgba(0,0,0,0.8)',
-                      }}
-                    >
-                      {String(globalIndex + 1).padStart(2, '0')}
-                    </span>
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </div> */}
       </div>
     </section>
   );
