@@ -1,8 +1,8 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import type { PanInfo } from 'framer-motion';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import { C, FONT_DISPLAY, FONT_MONO, FONT_BODY } from '../shared/constants';
+import { FONT_DISPLAY, FONT_MONO, FONT_BODY } from '../shared/constants';
 import { ARCHIVE_PROJECTS } from '../shared/types';
 import { ArchiveModal } from './ArchiveModal';
 
@@ -51,6 +51,16 @@ const playSound = (type: 'swipe' | 'click' | 'hover') => {
   }
 };
 
+interface CardStyle {
+  left: string;
+  top: string;
+  scale: number;
+  opacity: number;
+  zIndex: number;
+  filter: string;
+  pointerEvents: React.CSSProperties['pointerEvents'];
+}
+
 export function TrophyArchive() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
@@ -58,7 +68,6 @@ export function TrophyArchive() {
   const [isHovering, setIsHovering] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
 
-  // Heavier, more luxurious 3D tilt tracking (Max 5 degrees instead of 12)
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -114,23 +123,21 @@ export function TrophyArchive() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [paginate]);
 
-  // Clean, upright diagonal placement
-  const getCardStyle = (index: number) => {
+  const getCardStyle = (index: number): CardStyle => {
     const total = ARCHIVE_PROJECTS.length;
     const relIndex = (index - activeIndex + total) % total;
 
-    let style = {
+    let style: CardStyle = {
       left: '50%',
       top: '50%',
       scale: 0,
       opacity: 0,
       zIndex: 0,
       filter: 'blur(16px)',
-      pointerEvents: 'none' as const,
+      pointerEvents: 'none',
     };
 
     if (relIndex === 0) {
-      // CENTER ACTIVE
       style = {
         left: '50%',
         top: '50%',
@@ -141,7 +148,6 @@ export function TrophyArchive() {
         pointerEvents: 'auto',
       };
     } else if (relIndex === 1) {
-      // NEXT (Placed beautifully above controls)
       style = {
         left: isMobile ? '82%' : '80%',
         top: isMobile ? '75%' : '60%',
@@ -152,7 +158,6 @@ export function TrophyArchive() {
         pointerEvents: 'auto',
       };
     } else if (relIndex === total - 1) {
-      // PREVIOUS (Placed beautifully above description)
       style = {
         left: isMobile ? '18%' : '20%',
         top: isMobile ? '25%' : '40%',
@@ -175,16 +180,13 @@ export function TrophyArchive() {
       onMouseLeave={handleMouseLeave}
       className="relative w-full h-[100dvh] min-h-full bg-[#0A0A09] text-[#F2F1EC] overflow-hidden select-none border-b border-[#232320]"
     >
-      {/* Dynamic Ambient Spotlight */}
       <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center">
         <div className="w-[500px] h-[500px] bg-[#F2F1EC]/[0.02] rounded-full blur-[120px]" />
       </div>
 
       <div className="relative w-full h-full max-w-[1440px] mx-auto z-10 flex flex-col justify-between p-6 md:p-12 lg:p-16">
-        
-        {/* ================= TOP BAR ================= */}
+        {/* TOP BAR */}
         <div className="flex justify-between items-start z-40">
-          {/* Top Left: Title */}
           <div className="max-w-[280px] lg:max-w-[380px] pointer-events-none">
             <AnimatePresence mode="wait">
               <motion.div
@@ -223,7 +225,6 @@ export function TrophyArchive() {
             </AnimatePresence>
           </div>
 
-          {/* Top Right: Details Action */}
           <div className="flex items-center gap-4">
             <button
               onClick={() => {
@@ -251,11 +252,11 @@ export function TrophyArchive() {
           </div>
         </div>
 
-        {/* ================= 3D SPATIAL STAGE ================= */}
+        {/* 3D SPATIAL STAGE */}
         <div className="absolute inset-0 z-20 overflow-hidden pointer-events-none">
           {ARCHIVE_PROJECTS.map((project, i) => {
             const style = getCardStyle(i);
-            const isCurrent = (index: number) => index === activeIndex;
+            const isCurrent = i === activeIndex;
 
             return (
               <motion.div
@@ -274,41 +275,39 @@ export function TrophyArchive() {
                 transition={{ duration: 0.8, ease: premiumEase }}
                 className="absolute w-[70vw] sm:w-[380px] lg:w-[460px] aspect-[3/4] pointer-events-auto"
                 style={{ pointerEvents: style.pointerEvents }}
-                drag={isCurrent(i) ? 'x' : false}
+                drag={isCurrent ? 'x' : false}
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.1}
-                onDragEnd={isCurrent(i) ? handleDragEnd : undefined}
+                onDragEnd={isCurrent ? handleDragEnd : undefined}
               >
                 <motion.div
                   style={{
-                    rotateX: isCurrent(i) ? rotateX : 0,
-                    rotateY: isCurrent(i) ? rotateY : 0,
+                    rotateX: isCurrent ? rotateX : 0,
+                    rotateY: isCurrent ? rotateY : 0,
                     transformStyle: 'preserve-3d',
                   }}
                   className="relative w-full h-full group"
                   onClick={() => {
-                    if (!isCurrent(i)) {
+                    if (!isCurrent) {
                       const total = ARCHIVE_PROJECTS.length;
                       const relIndex = (i - activeIndex + total) % total;
                       paginate(relIndex === 1 ? 1 : -1);
                     }
                   }}
                   onMouseEnter={() => {
-                    if (isCurrent(i)) setIsHovering(true);
+                    if (isCurrent) setIsHovering(true);
                     else playSound('hover');
                   }}
-                  onMouseLeave={() => isCurrent(i) && setIsHovering(false)}
+                  onMouseLeave={() => isCurrent && setIsHovering(false)}
                 >
-                  {/* Floating Trophy & Premium Hover Interaction */}
                   <motion.div
-                    animate={isCurrent(i) ? { y: [-6, 6, -6] } : { y: 0 }}
+                    animate={isCurrent ? { y: [-6, 6, -6] } : { y: 0 }}
                     transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
                     className={`relative w-full h-full flex items-center justify-center transition-transform duration-700 ${
-                      isCurrent(i) && isHovering ? 'scale-105' : 'scale-100'
-                    } ${isCurrent(i) ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
+                      isCurrent && isHovering ? 'scale-105' : 'scale-100'
+                    } ${isCurrent ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
                   >
-                    {/* Sweep Light Reflection on Hover */}
-                    {isCurrent(i) && (
+                    {isCurrent && (
                       <motion.div
                         initial={{ left: '-100%' }}
                         animate={{ left: isHovering ? '200%' : '-100%' }}
@@ -324,15 +323,15 @@ export function TrophyArchive() {
                       draggable={false}
                     />
 
-                    {/* Ground shadow for center trophy */}
-                    {isCurrent(i) && (
-                      <div className="absolute bottom-[5%] w-[60%] h-6 bg-black/90 blur-xl rounded-[100%] -z-10 opacity-70 transition-transform duration-700"
-                           style={{ transform: isHovering ? 'scale(0.8)' : 'scale(1)' }} />
+                    {isCurrent && (
+                      <div
+                        className="absolute bottom-[5%] w-[60%] h-6 bg-black/90 blur-xl rounded-[100%] -z-10 opacity-70 transition-transform duration-700"
+                        style={{ transform: isHovering ? 'scale(0.8)' : 'scale(1)' }}
+                      />
                     )}
                   </motion.div>
 
-                  {/* Glassmorphic wireframe label for non-active images */}
-                  {!isCurrent(i) && (
+                  {!isCurrent && (
                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30">
                       <div
                         className="bg-[#0A0A09]/60 backdrop-blur-md px-4 py-2 border border-[#232320] rounded-full text-[#F2F1EC]"
@@ -348,9 +347,8 @@ export function TrophyArchive() {
           })}
         </div>
 
-        {/* ================= BOTTOM BAR ================= */}
+        {/* BOTTOM BAR */}
         <div className="flex justify-between items-end z-40">
-          {/* Bottom Left: Description */}
           <div className="max-w-[260px] lg:max-w-[320px] pointer-events-none border-l border-[#232320] pl-4">
             <AnimatePresence mode="wait">
               <motion.p
@@ -371,7 +369,6 @@ export function TrophyArchive() {
             </AnimatePresence>
           </div>
 
-          {/* Bottom Right: ONLY Arrows */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => paginate(-1)}

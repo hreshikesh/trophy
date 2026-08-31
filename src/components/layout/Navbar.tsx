@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { C, FONT_DISPLAY, FONT_MONO, NAV_LINKS, scrollToId } from '../shared/constants';
 
-// Import your new logo
+// Import your logo
 import logoImg from '../../assets/logo/logo.webp';
 
 interface Props {
@@ -11,8 +11,8 @@ interface Props {
   setMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-// Custom easing for that "awwwards" premium feel
-const premiumEase = [0.76, 0, 0.24, 1];
+// Custom easing tuple with 'as const' to satisfy Framer Motion Easing types
+const premiumEase = [0.76, 0, 0.24, 1] as const;
 
 export function Navbar({ menuOpen, setMenuOpen }: Props) {
   const [scrolled, setScrolled] = useState(false);
@@ -26,7 +26,7 @@ export function Navbar({ menuOpen, setMenuOpen }: Props) {
   const textColor = '#F2F1EC';
 
   // Animation variants for staggered desktop nav links
-  const desktopNavVariants = {
+  const desktopNavVariants: Variants = {
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
@@ -34,13 +34,13 @@ export function Navbar({ menuOpen, setMenuOpen }: Props) {
     }
   };
 
-  const desktopItemVariants = {
+  const desktopItemVariants: Variants = {
     hidden: { y: -20, opacity: 0 },
     show: { y: 0, opacity: 1, transition: { duration: 0.8, ease: premiumEase } }
   };
 
   // Animation variants for mobile menu links
-  const mobileMenuVariants = {
+  const mobileMenuVariants: Variants = {
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
@@ -52,7 +52,7 @@ export function Navbar({ menuOpen, setMenuOpen }: Props) {
     }
   };
 
-  const mobileItemVariants = {
+  const mobileItemVariants: Variants = {
     hidden: { y: 40, opacity: 0, rotateX: -15 },
     show: { y: 0, opacity: 1, rotateX: 0, transition: { duration: 0.8, ease: premiumEase } },
     exit: { y: 20, opacity: 0, transition: { duration: 0.4, ease: premiumEase } }
@@ -75,8 +75,7 @@ export function Navbar({ menuOpen, setMenuOpen }: Props) {
         }}
       >
         <div className="flex items-center justify-between w-full mx-auto">
-          
-          {/* LOGO: Controlled size wrapper so it looks big and bold without bloating navbar height */}
+          {/* LOGO */}
           <motion.button
             onClick={() => scrollToId('home')}
             whileHover={{ scale: 1.05 }}
