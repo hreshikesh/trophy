@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { C, FONT_BODY, FONT_DISPLAY, FONT_MONO } from '../shared/constants';
 import { Eyebrow } from '../shared/Eyebrow';
 
@@ -40,6 +40,24 @@ const PROCESS_STEPS = [
 const premiumEase = [0.76, 0, 0.24, 1] as const;
 const AUTO_MS = 5000;
 
+// Framer Motion variants declaration
+const wipeVariants: Variants = {
+  initial: (direction: number) => ({
+    clipPath: direction >= 0 ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)',
+    opacity: 1,
+  }),
+  animate: {
+    clipPath: 'inset(0 0 0 0)',
+    opacity: 1,
+    transition: { duration: 0.7, ease: premiumEase },
+  },
+  exit: (direction: number) => ({
+    clipPath: direction >= 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)',
+    opacity: 1,
+    transition: { duration: 0.7, ease: premiumEase },
+  }),
+};
+
 export function Process() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -51,7 +69,7 @@ export function Process() {
     setActive((index + PROCESS_STEPS.length) % PROCESS_STEPS.length);
   }, []);
 
-  // Auto-advance — keeps the section alive without user input
+  // Auto-advance
   useEffect(() => {
     if (paused) return;
     const t = setInterval(() => goTo(active + 1, 1), AUTO_MS);
@@ -67,7 +85,7 @@ export function Process() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Soft vignette for light theme */}
+      {/* Vignette */}
       <div
         className="pointer-events-none absolute inset-0 opacity-60"
         style={{
@@ -89,24 +107,26 @@ export function Process() {
                 letterSpacing: '-0.03em',
                 lineHeight: 0.98,
                 fontSize: 'clamp(2rem, 4.5vw, 3.6rem)',
-                color: C.black,
+                color: C?.black ?? '#0A0A09',
               }}
             >
               Grounded in respect.
               <br />
               Driven by service.
               <br />
-              <span style={{ color: '#8C8C87' }}>Defined by courage.</span>
+              <span className="text-[#8C8C87] hover:text-[#0A0A09] transition-colors duration-500">
+                Defined by courage.
+              </span>
             </h2>
           </div>
         </div>
 
-        {/* ── Main stage ── */}
+        {/* ── Main Stage ── */}
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
           
-          {/* Visual — clip-path wipe */}
+          {/* Visual Showcase (Interactive hover container) */}
           <div
-            className="lg:col-span-6 relative h-[42vh] min-h-[320px] md:h-[520px] rounded-sm overflow-hidden bg-[#EAE9E0] border border-[#DEDCD3]"
+            className="group/stage lg:col-span-6 relative h-[42vh] min-h-[340px] md:h-[530px] rounded-sm overflow-hidden bg-[#EAE9E0] border border-[#DEDCD3] shadow-sm transition-all duration-500 hover:shadow-xl"
             onTouchStart={(e) => {
               touchY.current = e.touches[0].clientY;
             }}
@@ -120,55 +140,68 @@ export function Process() {
               <motion.div
                 key={step.id}
                 custom={direction}
-                initial={(d: number) => ({
-                  clipPath: d >= 0 ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)',
-                  opacity: 1,
-                })}
-                animate={{ clipPath: 'inset(0 0 0 0)' }}
-                exit={(d: number) => ({
-                  clipPath: d >= 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)',
-                  opacity: 1,
-                })}
-                transition={{ duration: 0.7, ease: premiumEase }}
+                variants={wipeVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
                 className="absolute inset-0"
               >
-                {/* Primary Image */}
-                <div className="absolute inset-0">
+                {/* Primary Image with subtle zoom on container hover */}
+                <div className="absolute inset-0 overflow-hidden">
                   <img
                     src={step.images[0]}
                     alt={step.labels[0]}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover/stage:scale-105"
                     draggable={false}
                   />
-                  {/* Light gradient overlay so bottom text is readable */}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#F2F1EC]/90 via-[#F2F1EC]/20 to-transparent" />
                 </div>
 
-                {/* Overlapping secondary card */}
+                {/* Overlapping Secondary Floating Card (Interactive Hover Lift) */}
                 <motion.div
                   initial={{ opacity: 0, y: 24, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ delay: 0.25, duration: 0.6, ease: premiumEase }}
-                  className="absolute right-5 bottom-5 w-[42%] aspect-[4/5] border border-black/10 overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.15)] bg-[#F2F1EC]"
+                  whileHover={{
+                    y: -8,
+                    scale: 1.03,
+                    boxShadow: '0 25px 45px rgba(0,0,0,0.22)',
+                  }}
+                  transition={{ duration: 0.5, ease: premiumEase }}
+                  className="group/card absolute right-5 bottom-5 w-[42%] aspect-[4/5] border border-black/10 overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.15)] bg-[#F2F1EC] cursor-pointer rounded-sm"
                 >
                   <img
                     src={step.images[1]}
                     alt={step.labels[1]}
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain p-2 transition-transform duration-700 ease-out group-hover/card:scale-110"
                     draggable={false}
                   />
+                  {/* Subtle Badge Tag inside the floating card */}
+                  <span className="absolute top-2 left-2 px-1.5 py-0.5 bg-black/60 backdrop-blur-sm text-[8px] text-white tracking-widest font-mono uppercase rounded-[2px] opacity-0 group-hover/card:opacity-100 transition-opacity duration-300">
+                    {step.labels[1]}
+                  </span>
                 </motion.div>
 
-                {/* Corner labels */}
+                {/* Corner Labels with Hover Blur */}
                 <div
-                  className="absolute top-5 left-5 px-3 py-1.5 border border-black/10 bg-[#F2F1EC]/70 backdrop-blur-md rounded-sm"
-                  style={{ fontFamily: FONT_MONO, fontSize: '9px', letterSpacing: '0.18em', color: C.black }}
+                  className="absolute top-5 left-5 px-3 py-1.5 border border-black/10 bg-[#F2F1EC]/80 backdrop-blur-md rounded-sm transition-all duration-300 hover:bg-[#F2F1EC] hover:shadow-md"
+                  style={{
+                    fontFamily: FONT_MONO,
+                    fontSize: '9px',
+                    letterSpacing: '0.18em',
+                    color: C?.black ?? '#0A0A09',
+                  }}
                 >
                   {step.labels[0].toUpperCase()}
                 </div>
+                
                 <div
-                  className="absolute bottom-5 left-5"
-                  style={{ fontFamily: FONT_MONO, fontSize: '10px', letterSpacing: '0.16em', color: '#57564f' }}
+                  className="absolute bottom-5 left-5 transition-colors duration-300 hover:text-black"
+                  style={{
+                    fontFamily: FONT_MONO,
+                    fontSize: '10px',
+                    letterSpacing: '0.16em',
+                    color: '#57564f',
+                  }}
                 >
                   0{active + 1} — {step.title.toUpperCase()}
                 </div>
@@ -188,7 +221,7 @@ export function Process() {
             </div>
           </div>
 
-          {/* ── Steps Accordion ── */}
+          {/* ── Steps Accordion (Interactive Hover Activation) ── */}
           <div className="lg:col-span-6 flex flex-col justify-center">
             <div className="border-t border-[#DEDCD3]">
               {PROCESS_STEPS.map((s, i) => {
@@ -198,27 +231,29 @@ export function Process() {
                     key={s.id}
                     type="button"
                     onClick={() => goTo(i, i > active ? 1 : -1)}
-                    className="w-full text-left group relative border-b border-[#DEDCD3] py-6 md:py-7 transition-colors"
-                    style={{ background: on ? 'rgba(10,10,9,0.02)' : 'transparent' }}
+                    onMouseEnter={() => {
+                      if (active !== i) goTo(i, i > active ? 1 : -1);
+                    }}
+                    className="w-full text-left group relative border-b border-[#DEDCD3] py-6 md:py-7 transition-all duration-300 hover:bg-black/[0.03] cursor-pointer"
+                    style={{ background: on ? 'rgba(10,10,9,0.03)' : 'transparent' }}
                   >
-                    {/* Active edge line */}
+                    {/* Active/Hover edge line */}
                     <span
-                      className="absolute left-0 top-0 bottom-0 w-[2px] origin-center transition-transform duration-500"
+                      className="absolute left-0 top-0 bottom-0 w-[3px] origin-center transition-all duration-500"
                       style={{
-                        background: C.black,
+                        background: C?.black ?? '#0A0A09',
                         transform: on ? 'scaleY(1)' : 'scaleY(0)',
                       }}
                     />
 
-                    <div className="flex gap-5 md:gap-6 pl-4 md:pl-5">
-                      {/* Step Number */}
+                    <div className="flex items-start gap-5 md:gap-6 pl-4 md:pl-6 pr-4">
+                      {/* Step Number with micro hover slide */}
                       <span
-                        className="shrink-0 pt-1 transition-colors duration-300"
+                        className="shrink-0 pt-1 transition-all duration-300 font-mono group-hover:translate-x-0.5"
                         style={{
-                          fontFamily: FONT_MONO,
                           fontSize: '11px',
                           letterSpacing: '0.14em',
-                          color: on ? C.black : '#8C8C87',
+                          color: on ? (C?.black ?? '#0A0A09') : '#8C8C87',
                         }}
                       >
                         0{i + 1}
@@ -226,19 +261,30 @@ export function Process() {
 
                       {/* Step Content */}
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-4">
+                        <div className="flex items-center justify-between gap-4">
                           <h3
-                            className="transition-colors duration-300"
+                            className="transition-all duration-300 group-hover:text-[#0A0A09] group-hover:translate-x-1"
                             style={{
                               fontFamily: FONT_DISPLAY,
                               fontWeight: 800,
                               fontSize: 'clamp(1.15rem, 2vw, 1.55rem)',
                               letterSpacing: '-0.02em',
-                              color: on ? C.black : '#8C8C87',
+                              color: on ? (C?.black ?? '#0A0A09') : '#8C8C87',
                             }}
                           >
                             {s.title}
                           </h3>
+
+                          {/* Interactive subtle Arrow icon on hover/active */}
+                          <span
+                            className={`text-sm transition-all duration-300 ${
+                              on
+                                ? 'opacity-100 translate-x-0 text-black'
+                                : 'opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 text-[#8C8C87]'
+                            }`}
+                          >
+                            →
+                          </span>
                         </div>
 
                         <AnimatePresence initial={false}>
@@ -251,19 +297,19 @@ export function Process() {
                               className="overflow-hidden"
                             >
                               <p
-                                className="mt-3"
+                                className="mt-3.5"
                                 style={{
                                   fontFamily: FONT_BODY,
                                   fontSize: '13px',
                                   fontWeight: 600,
-                                  color: '#3a3a37',
+                                  color: '#2a2a27',
                                   lineHeight: 1.5,
                                 }}
                               >
                                 {s.subtitle}
                               </p>
                               <p
-                                className="mt-3 max-w-md"
+                                className="mt-2.5 max-w-md"
                                 style={{
                                   fontFamily: FONT_BODY,
                                   fontSize: '14px',
@@ -283,30 +329,30 @@ export function Process() {
               })}
             </div>
 
-            {/* Manual arrows */}
+            {/* Manual Navigation Arrows with micro bouncy hover */}
             <div className="mt-8 flex items-center gap-3">
               <button
                 type="button"
                 aria-label="Previous step"
                 onClick={() => goTo(active - 1, -1)}
-                className="w-11 h-11 rounded-full border border-[#DEDCD3] hover:border-[#0A0A09] hover:bg-[#0A0A09] hover:text-[#F2F1EC] transition-colors flex items-center justify-center text-[#0A0A09]"
+                className="group w-11 h-11 rounded-full border border-[#DEDCD3] hover:border-[#0A0A09] hover:bg-[#0A0A09] hover:text-[#F2F1EC] transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center text-[#0A0A09] shadow-sm"
                 style={{ fontFamily: FONT_MONO, fontSize: '14px' }}
               >
-                ←
+                <span className="transition-transform duration-300 group-hover:-translate-x-0.5">←</span>
               </button>
               <button
                 type="button"
                 aria-label="Next step"
                 onClick={() => goTo(active + 1, 1)}
-                className="w-11 h-11 rounded-full border border-[#DEDCD3] hover:border-[#0A0A09] hover:bg-[#0A0A09] hover:text-[#F2F1EC] transition-colors flex items-center justify-center text-[#0A0A09]"
+                className="group w-11 h-11 rounded-full border border-[#DEDCD3] hover:border-[#0A0A09] hover:bg-[#0A0A09] hover:text-[#F2F1EC] transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center text-[#0A0A09] shadow-sm"
                 style={{ fontFamily: FONT_MONO, fontSize: '14px' }}
               >
-                →
+                <span className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
               </button>
             </div>
           </div>
-        </div>
 
+        </div>
       </div>
     </section>
   );
