@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
+import { motion, AnimatePresence,type Variants } from 'framer-motion';
 import { C, FONT_DISPLAY, FONT_MONO, NAV_LINKS, scrollToId } from '../shared/constants';
 
 // Import your logo

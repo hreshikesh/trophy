@@ -135,7 +135,7 @@ export function TicTacToeGame({ onWin, onLoss, onReset, onLiveStatus }: Props) {
   const [winner, setWinner] = useState<string | null>(null);
   const [winLine, setWinLine] = useState<number[] | null>(null);
   const [aiThinking, setAiThinking] = useState(false);
-  const [firstPlayer, setFirstPlayer] = useState<'player' | 'ai' | null>(null);
+const [, setFirstPlayer] = useState<'player' | 'ai' | null>(null);
   const [gameStarted, setGameStarted] = useState(false);
 
   useEffect(() => {

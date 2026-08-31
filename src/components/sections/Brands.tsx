@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { C, FONT_BODY, FONT_DISPLAY, FONT_MONO } from '../shared/constants';
-import { ChapterMark } from '../shared/ChapterMark';
+
 import { Eyebrow } from '../shared/Eyebrow';
 
 // Verified partners from Sangeeth Samuel Design (6t9th)
